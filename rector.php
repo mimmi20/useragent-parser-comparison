@@ -66,7 +66,6 @@ return RectorConfig::configure()
         codeQuality: true,
         typeDeclarations: true,
         typeDeclarationDocblocks: true,
-        naming: true,
         namedArgs: true,
         instanceOf: true,
         if: true,
@@ -86,8 +85,6 @@ return RectorConfig::configure()
         PreferPHPUnitThisCallRector::class,
         AssertFuncCallToPHPUnitAssertRector::class,
         YieldDataProviderRector::class,
-        RenamePropertyToMatchTypeRector::class,
-        RenameParamToMatchTypeRector::class,
         NoSetupWithParentCallOverrideRector::class,
     ])
     ->withoutParallel()
