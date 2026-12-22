@@ -83,7 +83,7 @@ if ($hasUa) {
             'manufacturer' => null,
             'bits' => null,
             'isbot' => $isbot,
-            'type' => null,
+            'type' => $isbot ? 'crawler' : null,
         ],
         'platform' => [
             'name' => null,

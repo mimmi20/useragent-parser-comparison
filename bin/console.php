@@ -1,4 +1,3 @@
-#!/usr/bin/env php
 <?php
 
 declare(strict_types = 1);
@@ -21,11 +20,11 @@ $application->getHelperSet()->set($normalizeHelper);
 $testsHelper = new \UserAgentParserComparison\Command\Helper\Tests();
 $application->getHelperSet()->set($testsHelper);
 
-$application->add(new \UserAgentParserComparison\Command\Test());
-$application->add(new \UserAgentParserComparison\Command\Normalize());
-$application->add(new \UserAgentParserComparison\Command\Parse());
-$application->add(new \UserAgentParserComparison\Command\Analyze());
-$application->add(new \UserAgentParserComparison\Command\Compare());
+$application->addCommand(new \UserAgentParserComparison\Command\Test());
+$application->addCommand(new \UserAgentParserComparison\Command\Normalize());
+$application->addCommand(new \UserAgentParserComparison\Command\Parse());
+$application->addCommand(new \UserAgentParserComparison\Command\Analyze());
+$application->addCommand(new \UserAgentParserComparison\Command\Compare());
 
 if (file_exists('config.php')) {
     include 'config.php';
@@ -36,11 +35,11 @@ if (file_exists('config.php')) {
         $resultHelper = new \UserAgentParserComparison\Command\Helper\Result($pdo);
         $application->getHelperSet()->set($resultHelper);
 
-        $application->add(new \UserAgentParserComparison\Command\InitDb($pdo));
-        $application->add(new \UserAgentParserComparison\Command\InitProvider($pdo));
-        $application->add(new \UserAgentParserComparison\Command\InitUseragents($pdo));
-        $application->add(new \UserAgentParserComparison\Command\InitResults($pdo));
-        $application->add(new \UserAgentParserComparison\Command\GenerateIndexPage($pdo, $basePath));
+        $application->addCommand(new \UserAgentParserComparison\Command\InitDb($pdo));
+        $application->addCommand(new \UserAgentParserComparison\Command\InitProvider($pdo));
+        $application->addCommand(new \UserAgentParserComparison\Command\InitUseragents($pdo));
+        $application->addCommand(new \UserAgentParserComparison\Command\InitResults($pdo));
+        $application->addCommand(new \UserAgentParserComparison\Command\GenerateIndexPage($pdo, $basePath));
     }
 }
 

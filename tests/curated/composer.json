@@ -1,6 +1,7 @@
 {
   "require": {
     "php": "~8.5.0 || ~8.6.0",
+    "mimmi20/filter-iterator": "^1.0.0",
     "ramsey/uuid": "^4.10.0"
   },
   "config": {

@@ -71,7 +71,7 @@ if ($hasUa) {
                 'type' => null,
                 'size' => null,
             ],
-            'type' => null,
+            'type' => $ismobile ? 'phone' : null,
             'ismobile' => $ismobile,
             'istv' => null,
             'bits' => null,
