@@ -11,6 +11,7 @@
 
 declare(strict_types = 1);
 
+use BrowserDetector\Iterator\FilterIterator;
 use Ramsey\Uuid\Uuid;
 
 error_reporting(E_ERROR | E_WARNING | E_PARSE);
@@ -19,7 +20,7 @@ chdir(dirname(__DIR__));
 require_once __DIR__ . '/../vendor/autoload.php';
 
 $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . '/../files'));
-$files    = new \BrowserDetector\Iterator\FilterIterator($iterator, 'php');
+$files    = new FilterIterator($iterator, 'php');
 
 $tests = [];
 

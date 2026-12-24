@@ -234,6 +234,7 @@ final class Test extends Command
                             'init_time' => 0,
                             'memory_used' => 0,
                             'version' => null,
+                            'last_updated' => null,
                         ];
                     }
 
@@ -295,8 +296,9 @@ final class Test extends Command
                         $result[$parserName]['memory_used'] = $singleResult['memory_used'];
                     }
 
-                    $result[$parserName]['parse_time'] += $singleResult['parse_time'];
-                    $result[$parserName]['version']     = $singleResult['version'];
+                    $result[$parserName]['parse_time']  += $singleResult['parse_time'];
+                    $result[$parserName]['version']      = $singleResult['version'];
+                    $result[$parserName]['last_updated'] = $singleResult['last_updated'] ?? null;
                 }
 
                 $testMessage = $basicTestMessage . ' <info>done!</info>';

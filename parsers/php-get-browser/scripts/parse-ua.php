@@ -41,6 +41,7 @@ $output = [
     'init_time' => $initTime,
     'memory_used' => 0,
     'version' => PHP_VERSION,
+    'last_updated' => null,
 ];
 
 if ($hasUa) {

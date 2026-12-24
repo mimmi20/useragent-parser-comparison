@@ -30,7 +30,6 @@ updates:
       - "parsers/donatj/"
       - "parsers/endorphin/"
       - "parsers/foroco/"
-      - "parsers/fyre-useragent/"
       - "parsers/jenssegers-agent/"
       - "parsers/matomo/"
       - "parsers/mobile-detect/"

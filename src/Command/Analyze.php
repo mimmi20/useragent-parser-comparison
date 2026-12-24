@@ -653,6 +653,12 @@ final class Analyze extends Command
                     ) . '%</>';
                 }
 
+                $versionContent = $parserData['metadata']['version'] ?? 'n/a';
+
+                if ($parserData['metadata']['last_updated'] ?? null) {
+                    $versionContent .= "\n" . ($parserData['metadata']['last_updated'] ?? 'n/a');
+                }
+
                 $rows[] = [
                     new TableCell(
                         $parserData['metadata']['name'],
@@ -663,7 +669,7 @@ final class Analyze extends Command
                         ],
                     ),
                     new TableCell(
-                        $parserData['metadata']['version'] ?? 'n/a',
+                        $versionContent,
                         [
                             'style' => new TableCellStyle(
                                 ['align' => 'right'],
