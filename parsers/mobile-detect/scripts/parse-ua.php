@@ -72,7 +72,50 @@ $output = [
     'hasUa' => $hasUa,
     'headers' => ['user-agent' => $agentString],
     'result' => [
-        'parsed' => null,
+        'parsed' => [
+            'device' => [
+                'architecture' => null,
+                'deviceName' => null,
+                'marketingName' => null,
+                'manufacturer' => null,
+                'brand' => null,
+                'dualOrientation' => null,
+                'simCount' => null,
+                'display' => [
+                    'width' => null,
+                    'height' => null,
+                    'touch' => null,
+                    'type' => null,
+                    'size' => null,
+                ],
+                'type' => null,
+                'ismobile' => false,
+                'istv' => null,
+                'bits' => null,
+            ],
+            'client' => [
+                'name' => null,
+                'modus' => null,
+                'version' => null,
+                'manufacturer' => null,
+                'bits' => null,
+                'isbot' => null,
+                'type' => null,
+            ],
+            'platform' => [
+                'name' => null,
+                'marketingName' => null,
+                'version' => null,
+                'manufacturer' => null,
+                'bits' => null,
+            ],
+            'engine' => [
+                'name' => null,
+                'version' => null,
+                'manufacturer' => null,
+            ],
+            'raw' => null,
+        ],
         'err' => null,
     ],
     'parse_time' => 0,
@@ -85,53 +128,17 @@ $output = [
 if ($hasUa) {
     $start = microtime(as_float: true);
     $parser->setUserAgent($agentString);
-    $ismobile = $parser->isMobile();
-    $end      = microtime(as_float: true) - $start;
+    try {
+        $ismobile = $parser->isMobile();
+        $isTablet = $parser->isTablet();
 
-    $output['result']['parsed'] = [
-        'device' => [
-            'architecture' => null,
-            'deviceName' => null,
-            'marketingName' => null,
-            'manufacturer' => null,
-            'brand' => null,
-            'dualOrientation' => null,
-            'simCount' => null,
-            'display' => [
-                'width' => null,
-                'height' => null,
-                'touch' => null,
-                'type' => null,
-                'size' => null,
-            ],
-            'type' => $ismobile ? 'phone' : null,
-            'ismobile' => $ismobile,
-            'istv' => null,
-            'bits' => null,
-        ],
-        'client' => [
-            'name' => null,
-            'modus' => null,
-            'version' => null,
-            'manufacturer' => null,
-            'bits' => null,
-            'isbot' => null,
-            'type' => null,
-        ],
-        'platform' => [
-            'name' => null,
-            'marketingName' => null,
-            'version' => null,
-            'manufacturer' => null,
-            'bits' => null,
-        ],
-        'engine' => [
-            'name' => null,
-            'version' => null,
-            'manufacturer' => null,
-        ],
-        'raw' => null,
-    ];
+        $output['result']['parsed']['device']['type']     = $isTablet ? 'tablet' : ($ismobile ? 'phone' : null);
+        $output['result']['parsed']['device']['ismobile'] = $ismobile;
+    } catch (\Detection\Exception\MobileDetectException $e) {
+        $output['result']['err'] = $e;
+    } finally {
+        $end = microtime(as_float: true) - $start;
+    }
 
     $output['parse_time'] = $end;
 }
