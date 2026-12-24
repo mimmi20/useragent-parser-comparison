@@ -12,6 +12,7 @@
 declare(strict_types = 1);
 
 use Composer\InstalledVersions;
+use Detection\Exception\MobileDetectException;
 use Detection\MobileDetect;
 
 ini_set('memory_limit', '-1');
@@ -36,69 +37,112 @@ $parser->isMobile();
 
 $initTime = microtime(as_float: true) - $start;
 
+/**
+ * Get the last change date of the provider
+ *
+ * @throws Exception
+ */
+$lastUpdate = static function (string $packageName): string | null {
+    $installed = json_decode(
+        file_get_contents('vendor/composer/installed.json'),
+        associative: true,
+        depth: 512,
+        flags: JSON_THROW_ON_ERROR,
+    );
+
+    $filtered = array_filter(
+        $installed['packages'],
+        static fn (array $value): bool => array_key_exists('name', $value)
+            && $packageName === $value['name'],
+    );
+
+    if ($filtered === []) {
+        return null;
+    }
+
+    $filtered = reset($filtered);
+
+    if ($filtered === [] || !array_key_exists('time', $filtered)) {
+        return null;
+    }
+
+    return (new DateTimeImmutable($filtered['time']))->format('Y-m-d h:i:s');
+};
+
 $output = [
     'hasUa' => $hasUa,
     'headers' => ['user-agent' => $agentString],
     'result' => [
-        'parsed' => null,
+        'parsed' => [
+            'device' => [
+                'architecture' => null,
+                'deviceName' => null,
+                'marketingName' => null,
+                'manufacturer' => null,
+                'brand' => null,
+                'dualOrientation' => null,
+                'simCount' => null,
+                'display' => [
+                    'width' => null,
+                    'height' => null,
+                    'touch' => null,
+                    'type' => null,
+                    'size' => null,
+                ],
+                'type' => null,
+                'ismobile' => false,
+                'istv' => null,
+                'bits' => null,
+            ],
+            'client' => [
+                'name' => null,
+                'modus' => null,
+                'version' => null,
+                'manufacturer' => null,
+                'bits' => null,
+                'isbot' => null,
+                'type' => null,
+            ],
+            'platform' => [
+                'name' => null,
+                'marketingName' => null,
+                'version' => null,
+                'manufacturer' => null,
+                'bits' => null,
+            ],
+            'engine' => [
+                'name' => null,
+                'version' => null,
+                'manufacturer' => null,
+            ],
+            'raw' => null,
+        ],
         'err' => null,
     ],
     'parse_time' => 0,
     'init_time' => $initTime,
     'memory_used' => 0,
     'version' => InstalledVersions::getPrettyVersion('mobiledetect/mobiledetectlib'),
+    'last_updated' => $lastUpdate('mobiledetect/mobiledetectlib'),
 ];
 
 if ($hasUa) {
     $start = microtime(as_float: true);
     $parser->setUserAgent($agentString);
-    $ismobile = $parser->isMobile();
-    $end      = microtime(as_float: true) - $start;
 
-    $output['result']['parsed'] = [
-        'device' => [
-            'architecture' => null,
-            'deviceName' => null,
-            'marketingName' => null,
-            'manufacturer' => null,
-            'brand' => null,
-            'dualOrientation' => null,
-            'simCount' => null,
-            'display' => [
-                'width' => null,
-                'height' => null,
-                'touch' => null,
-                'type' => null,
-                'size' => null,
-            ],
-            'type' => null,
-            'ismobile' => $ismobile,
-            'istv' => null,
-            'bits' => null,
-        ],
-        'client' => [
-            'name' => null,
-            'modus' => null,
-            'version' => null,
-            'manufacturer' => null,
-            'bits' => null,
-            'isbot' => null,
-            'type' => null,
-        ],
-        'platform' => [
-            'name' => null,
-            'marketingName' => null,
-            'version' => null,
-            'manufacturer' => null,
-            'bits' => null,
-        ],
-        'engine' => [
-            'name' => null,
-            'version' => null,
-            'manufacturer' => null,
-        ],
-        'raw' => null,
-    ];
+    try {
+        $ismobile = $parser->isMobile();
+        $isTablet = $parser->isTablet();
+
+        $output['result']['parsed']['device']['type']     = $isTablet
+            ? 'tablet'
+            : ($ismobile ? 'phone' : null);
+        $output['result']['parsed']['device']['ismobile'] = $ismobile;
+    } catch (MobileDetectException $e) {
+        $output['result']['err'] = $e;
+    } finally {
+        $end = microtime(as_float: true) - $start;
+    }
 
     $output['parse_time'] = $end;
 }

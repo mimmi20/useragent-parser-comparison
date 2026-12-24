@@ -49,61 +49,74 @@ final class Normalize extends Helper
             $parsed['device']['deviceName'] = $parsed['device']['deviceName']['model'] ?? null;
         }
 
+        $deviceType = $this->inputMapper->mapDeviceType($parsed['device']['type'] ?? null)->getType();
+        $clientType = $this->inputMapper->mapBrowserType($parsed['client']['type'] ?? null)->getType();
+
+        if ($deviceType === 'unknown') {
+            $deviceType = null;
+        }
+
+        if ($clientType === 'unknown') {
+            $clientType = null;
+        }
+
         return [
-            'client' => [
-                'name' => $this->inputMapper->mapBrowserName($parsed['client']['name']),
-                'modus' => $parsed['client']['modus'] ?? null,
-                'version' => $this->inputMapper->mapBrowserVersion(
-                    (string) ($parsed['client']['version'] ?? ''),
-                ),
-                'manufacturer' => $this->inputMapper->mapBrowserMaker(
-                    $parsed['client']['manufacturer'] ?? '',
-                ),
-                'bits' => $parsed['client']['bits'] ?? null,
-                'type' => $this->inputMapper->mapBrowserType($parsed['client']['type'] ?? null),
-                'isbot' => $parsed['client']['isbot'] ?? null,
-            ],
-            'platform' => [
-                'name' => $this->inputMapper->mapOsName($parsed['platform']['name']),
-                'marketingName' => $this->inputMapper->mapOsMaker(
-                    $parsed['platform']['marketingName'] ?? '',
-                ),
-                'version' => $this->inputMapper->mapOsVersion(
-                    (string) ($parsed['platform']['version'] ?? ''),
-                    $parsed['platform']['name'],
-                ),
-                'manufacturer' => $parsed['platform']['manufacturer'] ?? null,
-                'bits' => $parsed['platform']['bits'] ?? null,
-            ],
             'device' => [
+                'architecture' => $parsed['device']['architecture'] ?? null,
+                'brand' => $this->inputMapper->mapDeviceBrandName($parsed['device']['brand'] ?? null),
                 'deviceName' => $this->inputMapper->mapDeviceName(
                     $parsed['device']['deviceName'] ?? null,
+                ),
+                'display' => [
+                    'height' => $parsed['device']['display']['height'] ?? null,
+                    'size' => $parsed['device']['display']['size'] ?? null,
+                    'touch' => $parsed['device']['display']['touch'] ?? null,
+                    'width' => $parsed['device']['display']['width'] ?? null,
+                ],
+                'dualOrientation' => $parsed['device']['dualOrientation'] ?? null,
+                'manufacturer' => $this->inputMapper->mapDeviceMaker(
+                    $parsed['device']['manufacturer'] ?? '',
                 ),
                 'marketingName' => $this->inputMapper->mapDeviceMarketingName(
                     $parsed['device']['marketingName'] ?? null,
                 ),
-                'manufacturer' => $this->inputMapper->mapDeviceMaker(
-                    $parsed['device']['manufacturer'] ?? '',
-                ),
-                'brand' => $this->inputMapper->mapDeviceBrandName($parsed['device']['brand'] ?? null),
-                'display' => [
-                    'width' => $parsed['device']['display']['width'] ?? null,
-                    'height' => $parsed['device']['display']['height'] ?? null,
-                    'touch' => $parsed['device']['display']['touch'] ?? null,
-                    'type' => $parsed['device']['display']['type'] ?? null,
-                    'size' => $parsed['device']['display']['size'] ?? null,
-                ],
-                'dualOrientation' => $parsed['device']['dualOrientation'] ?? null,
-                'type' => $this->inputMapper->mapDeviceType($parsed['device']['type']),
                 'simCount' => $parsed['device']['simCount'] ?? null,
+                'type' => $deviceType,
+                'bits' => $parsed['device']['bits'] ?? null,
                 'ismobile' => $parsed['device']['ismobile'] ?? null,
             ],
+            'client' => [
+                'bits' => $parsed['client']['bits'] ?? null,
+                'manufacturer' => $this->inputMapper->mapBrowserMaker(
+                    $parsed['client']['manufacturer'] ?? '',
+                ),
+                'modus' => $parsed['client']['modus'] ?? null,
+                'name' => $this->inputMapper->mapBrowserName($parsed['client']['name']),
+                'type' => $clientType,
+                'version' => $this->inputMapper->mapBrowserVersion(
+                    (string) ($parsed['client']['version'] ?? ''),
+                )->getVersion(),
+            ],
+            'platform' => [
+                'bits' => $parsed['platform']['bits'] ?? null,
+                'manufacturer' => $this->inputMapper->mapOsMaker(
+                    $parsed['platform']['manufacturer'] ?? '',
+                ),
+                'marketingName' => $parsed['platform']['marketingName'] ?? null,
+                'name' => $this->inputMapper->mapOsName($parsed['platform']['name']),
+                'version' => $this->inputMapper->mapOsVersion(
+                    (string) ($parsed['platform']['version'] ?? ''),
+                    $parsed['platform']['name'],
+                )->getVersion(),
+            ],
             'engine' => [
+                'manufacturer' => $this->inputMapper->mapEngineMaker(
+                    $parsed['engine']['manufacturer'] ?? '',
+                ),
                 'name' => $this->inputMapper->mapEngineName($parsed['engine']['name'] ?? null),
                 'version' => $this->inputMapper->mapEngineVersion(
                     (string) $parsed['engine']['version'],
-                ),
-                'manufacturer' => $parsed['engine']['manufacturer'] ?? null,
+                )->getVersion(),
             ],
         ];
     }

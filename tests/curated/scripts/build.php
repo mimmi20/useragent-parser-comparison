@@ -11,35 +11,16 @@
 
 declare(strict_types = 1);
 
+use BrowserDetector\Iterator\FilterIterator;
 use Ramsey\Uuid\Uuid;
 
 error_reporting(E_ERROR | E_WARNING | E_PARSE);
 chdir(dirname(__DIR__));
 
-require_once __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/../vendor/autoload.php';
 
 $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . '/../files'));
-$files    = new class ($iterator, 'php') extends FilterIterator {
-    /**
-     * @param Iterator<SplFileInfo> $iterator
-     *
-     * @throws void
-     */
-    public function __construct(Iterator $iterator, private readonly string $extension)
-    {
-        parent::__construct($iterator);
-    }
-
-    /** @throws void */
-    public function accept(): bool
-    {
-        $file = $this->getInnerIterator()->current();
-
-        assert($file instanceof SplFileInfo);
-
-        return $file->isFile() && $file->getExtension() === $this->extension;
-    }
-};
+$files    = new FilterIterator($iterator, 'php');
 
 $tests = [];
 

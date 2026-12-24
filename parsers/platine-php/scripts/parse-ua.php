@@ -39,6 +39,38 @@ $r->engine();
 $r->cpu();
 $initTime = microtime(as_float: true) - $start;
 
+/**
+ * Get the last change date of the provider
+ *
+ * @throws Exception
+ */
+$lastUpdate = static function (string $packageName): string | null {
+    $installed = json_decode(
+        file_get_contents('vendor/composer/installed.json'),
+        associative: true,
+        depth: 512,
+        flags: JSON_THROW_ON_ERROR,
+    );
+
+    $filtered = array_filter(
+        $installed['packages'],
+        static fn (array $value): bool => array_key_exists('name', $value)
+            && $packageName === $value['name'],
+    );
+
+    if ($filtered === []) {
+        return null;
+    }
+
+    $filtered = reset($filtered);
+
+    if ($filtered === [] || !array_key_exists('time', $filtered)) {
+        return null;
+    }
+
+    return (new DateTimeImmutable($filtered['time']))->format('Y-m-d h:i:s');
+};
+
 $output = [
     'hasUa' => $hasUa,
     'headers' => ['user-agent' => $agentString],
@@ -50,6 +82,7 @@ $output = [
     'init_time' => $initTime,
     'memory_used' => 0,
     'version' => InstalledVersions::getPrettyVersion('platine-php/user-agent'),
+    'last_updated' => $lastUpdate('platine-php/user-agent'),
 ];
 
 if ($hasUa) {
