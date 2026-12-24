@@ -12,6 +12,7 @@
 declare(strict_types = 1);
 
 use Composer\InstalledVersions;
+use Detection\Exception\MobileDetectException;
 use Detection\MobileDetect;
 
 ini_set('memory_limit', '-1');
@@ -128,13 +129,16 @@ $output = [
 if ($hasUa) {
     $start = microtime(as_float: true);
     $parser->setUserAgent($agentString);
+
     try {
         $ismobile = $parser->isMobile();
         $isTablet = $parser->isTablet();
 
-        $output['result']['parsed']['device']['type']     = $isTablet ? 'tablet' : ($ismobile ? 'phone' : null);
+        $output['result']['parsed']['device']['type']     = $isTablet
+            ? 'tablet'
+            : ($ismobile ? 'phone' : null);
         $output['result']['parsed']['device']['ismobile'] = $ismobile;
-    } catch (\Detection\Exception\MobileDetectException $e) {
+    } catch (MobileDetectException $e) {
         $output['result']['err'] = $e;
     } finally {
         $end = microtime(as_float: true) - $start;
